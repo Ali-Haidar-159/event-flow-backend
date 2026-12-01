@@ -339,10 +339,20 @@ let deleteClub = async function(req, res) {
             });
         }
 
-        const deletedClub = await prismaClient.Club.delete({
-            where: {
-                id: clubId
-            }
+        const deletedClub = await prismaClient.$transaction(async (tx) => {
+            await tx.User.updateMany({
+                where: { clubId },
+                data: {
+                    role: "STUDENT",
+                    clubId: null
+                }
+            });
+
+            return tx.Club.delete({
+                where: {
+                    id: clubId
+                }
+            });
         });
 
         return res.status(200).json({
@@ -364,6 +374,64 @@ let deleteClub = async function(req, res) {
         return res.status(400).json({
             success: false,
             message: "Find error to delete club",
+            error: err.message
+        });
+    }
+};
+
+let deleteUser = async function(req, res) {
+    try {
+        const { userId } = req.query;
+
+        if (!userId) {
+            return res.status(400).json({
+                success: false,
+                message: "User ID is required"
+            });
+        }
+
+        const existingUser = await prismaClient.User.findUnique({
+            where: { id: userId }
+        });
+
+        if (!existingUser) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found with the provided ID"
+            });
+        }
+
+        const deletedUser = await prismaClient.$transaction(async (tx) => {
+            // If this user is assigned as an admin of any club, clear that assignment
+            await tx.Club.updateMany({
+                where: {
+                    OR: [
+                        ...(existingUser.clubId ? [{ id: existingUser.clubId }] : []),
+                        ...(existingUser.email ? [{ admin: existingUser.email.toLowerCase() }] : [])
+                    ]
+                },
+                data: {
+                    admin: ""
+                }
+            });
+
+            return tx.User.delete({
+                where: { id: userId }
+            });
+        });
+
+        const { password: _pw, ...safeUser } = deletedUser;
+
+        return res.status(200).json({
+            success: true,
+            message: "User deleted successfully",
+            data: safeUser
+        });
+    } catch (err) {
+        console.log("Find error to delete user : ", err.message);
+        return res.status(400).json({
+            success: false,
+            message: "Find error to delete user",
             error: err.message
         });
     }
@@ -448,4 +516,5 @@ module.exports = {
     deleteClub,
     getAllStudents,
     getAllAdmins,
+    deleteUser,
 }
