@@ -58,10 +58,23 @@ let postEventRegister = async function (req, res) {
         });
 
         if (existingRegistration) {
-            return res.status(400).json({
-                success: false,
-                message: "You have already registered or initiated registration for this event.",
-                data: existingRegistration
+            const isConfirmed =
+                existingRegistration.status === "CONFIRMED" ||
+                existingRegistration.payment?.status === "SUCCESS" ||
+                existingRegistration.payment?.status === "COMPLETED";
+
+            if (isConfirmed) {
+                return res.status(400).json({
+                    success: false,
+                    message: "You have already registered for this event.",
+                    data: existingRegistration
+                });
+            }
+
+            // Incomplete / abandoned registration (e.g. closed bKash modal before paying):
+            // Clean it up so the user can re-initiate a fresh registration & payment session.
+            await (prisma.registration || prisma.Registration).delete({
+                where: { id: existingRegistration.id }
             });
         }
 

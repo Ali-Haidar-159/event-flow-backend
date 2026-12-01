@@ -324,7 +324,10 @@ let getMyRegistrations = async function(req, res) {
         const registrationDelegate = prismaClient.registration || prismaClient.Registration;
 
         const registrations = await registrationDelegate.findMany({
-            where: { userId },
+            where: {
+                userId,
+                status: "CONFIRMED"
+            },
             include: {
                 event: {
                     include: {
