@@ -14,9 +14,13 @@ let prisma = require("../utils/prisma.utils");
 
 passport.use(new LocalStrategy({usernameField: "email",passwordField: "password",},async (email, password, done) => {
         try {
-            const user = await prisma.User.findUnique({
+            const cleanEmail = email ? String(email).trim() : "";
+            const user = await prisma.User.findFirst({
                 where: { 
-                    email 
+                    email: {
+                        equals: cleanEmail,
+                        mode: "insensitive"
+                    }
                 },
             });
 

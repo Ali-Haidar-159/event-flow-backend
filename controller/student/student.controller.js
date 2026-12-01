@@ -18,84 +18,126 @@ let postSignup = async function(req,res){
         let {studentId,name,email,password,phone,department,
             hobbies,interests,preferredTags,graduationYear,bio} = req.body ;
 
-        let existEmail = await prismaClient.User.findMany({
+        if (!name || !name.trim() || !email || !email.trim() || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Full Name, Email Address, and Password are required"
+            });
+        }
+
+        const cleanEmail = email.trim().toLowerCase();
+        const cleanName = name.trim();
+        const cleanStudentId = studentId && String(studentId).trim() ? String(studentId).trim() : null;
+        const cleanPhone = phone && String(phone).trim() ? String(phone).trim() : null;
+        const cleanDepartment = department && String(department).trim() ? String(department).trim() : null;
+        const cleanBio = bio && String(bio).trim() ? String(bio).trim() : null;
+        const parsedGradYear = graduationYear ? Number.parseInt(graduationYear, 10) : undefined;
+
+        let existEmail = await prismaClient.User.findFirst({
             where : {
-                email : email
+                email : {
+                    equals: cleanEmail,
+                    mode: "insensitive"
+                }
             }
         }) ;
 
-        if (existEmail.length > 0){
+        if (existEmail){
             return res.status(400).json({
-
                 success : false,
-                message : "Give an unique email address"
-
+                message : "An account with this email address already exists"
             });
         }
-        else{
 
-            const encryptionResult = await encryptData(password);
-
-            if (!encryptionResult.success) {
-                return res.status(500).json({ error: encryptionResult.error });
+        if (cleanStudentId) {
+            let existStudentId = await prismaClient.User.findUnique({
+                where: { studentId: cleanStudentId }
+            });
+            if (existStudentId) {
+                return res.status(400).json({
+                    success: false,
+                    message: "An account with this Student ID already exists"
+                });
             }
+        }
 
-            let newUser = await prismaClient.User.create({
+        const encryptionResult = await encryptData(password);
+
+        if (!encryptionResult.success) {
+            return res.status(500).json({
+                success: false,
+                message: encryptionResult.error || "Failed to encrypt password"
+            });
+        }
+
+        const { newUser, newStudentPreference } = await prismaClient.$transaction(async (tx) => {
+            const createdUser = await tx.User.create({
                 data : {
-                    studentId,
-                    name,
-                    email,
+                    studentId: cleanStudentId,
+                    name: cleanName,
+                    email: cleanEmail,
                     password: encryptionResult.data,
-                    department,
-                    phone
+                    department: cleanDepartment,
+                    phone: cleanPhone
                 }
             });
 
-            let newStudentPreference = await prismaClient.StudentPreference.create({
+            const createdPref = await tx.StudentPreference.create({
                 data : {
-                    userId : newUser.id,
-                    hobbies,
-                    interests,
-                    preferredTags,
-                    department,
-                    graduationYear:graduationYear ? Number.parseInt(graduationYear) : undefined,
-                    bio
+                    userId : createdUser.id,
+                    hobbies: Array.isArray(hobbies) ? hobbies : [],
+                    interests: Array.isArray(interests) ? interests : [],
+                    preferredTags: Array.isArray(preferredTags) ? preferredTags : [],
+                    department: cleanDepartment,
+                    graduationYear: Number.isNaN(parsedGradYear) ? undefined : parsedGradYear,
+                    bio: cleanBio
                 }
-            }) ;
+            });
 
-            let emailBody = processSignupEmail(name,email,studentId,"http://localhost:5173/");
-            let isSendEmail = await sendEmail(email,"User Signup Mail",emailBody);
+            return { newUser: createdUser, newStudentPreference: createdPref };
+        });
 
-            if (isSendEmail.success){
-                    return res.status(201).json({
-                    success : true ,
-                    message : "new user created successfully",
-                    data : {
-                        newUser,
-                        newStudentPreference
-                    }
-                })
-            }
-            else{
-                return res.status(201).json({
-                    success : true ,
-                    message : "new user created successfully but email not send",
-                    data : {
-                        newUser,
-                        newStudentPreference
-                    }
-                })
-            }
+        let emailBody = processSignupEmail(cleanName,cleanEmail,cleanStudentId,"http://localhost:5173/");
+        let isSendEmail = await sendEmail(cleanEmail,"User Signup Mail",emailBody);
 
+        const { password: _pw, ...safeUser } = newUser;
+
+        if (isSendEmail.success){
+            return res.status(201).json({
+                success : true ,
+                message : "new user created successfully",
+                data : {
+                    newUser: safeUser,
+                    newStudentPreference
+                }
+            })
+        }
+        else{
+            return res.status(201).json({
+                success : true ,
+                message : "new user created successfully but email not send",
+                data : {
+                    newUser: safeUser,
+                    newStudentPreference
+                }
+            })
         }
 
     }
     catch(err){
 
-        console.log("find error to signup")
+        console.log("find error to signup:", err.message)
+        if (err.code === "P2002") {
+            const target = Array.isArray(err.meta?.target) ? err.meta.target.join(", ") : String(err.meta?.target || "field");
+            return res.status(400).json({
+                success: false,
+                message: `Duplicate value for ${target}. Please use a unique email and Student ID.`,
+                error: err.message
+            });
+        }
         return res.status(400).json({
             success : false,
-            message : "Find error to signup",
+            message : err.message || "Find error to signup",
             error : err.message
 
         });
