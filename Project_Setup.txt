@@ -1,0 +1,104 @@
+=========================================================================================
+									PROJECT SETUP & RUN								
+=========================================================================================
+
+1. Create database on pgAdmin : event_flow
+
+2. DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/event_flow"
+			"postgresql://<USERNAME>:<PASSWORD>@localhost:5432/event_flow?schema=public"
+
+6. Install all the external modules : npm install
+
+3. Commands to setup DB/Prisma : 
+		i) npx prisma generate
+		ii) npx prisma migrate deploy 
+		iii) npx prisma studio
+		
+		*** If Migration folder is missing :
+		i) npx prisma migrate dev --name <name>
+		ii) npx prisma generate
+		iii) npx prisma studio
+		
+4.Some basic Query :
+		i)SELECT * FROM "Club" ;
+		ii)SELECT * FROM "Event" ;
+		
+5. Change the cloudinary account credentials.(cloudinary.utils.js -> .env)
+
+6. Run the server : npm start
+
+
+
+
+
+=========================================================================================
+									DATABASE TABLE PRINT								
+=========================================================================================
+
+
+SELECT * FROM "User";
+SELECT * FROM "StudentPreference";
+SELECT * FROM "Club";
+SELECT * FROM "Event";
+SELECT * FROM "Registration";
+SELECT * FROM "Payment";
+SELECT * FROM "Attendance";
+
+
+প্রতিটি Table-এর total data count : 
+
+SELECT 'User' AS table_name, COUNT(*) AS total FROM "User"
+UNION ALL
+SELECT 'StudentPreference', COUNT(*) FROM "StudentPreference"
+UNION ALL
+SELECT 'Club', COUNT(*) FROM "Club"
+UNION ALL
+SELECT 'Event', COUNT(*) FROM "Event"
+UNION ALL
+SELECT 'Registration', COUNT(*) FROM "Registration"
+UNION ALL
+SELECT 'Payment', COUNT(*) FROM "Payment"
+UNION ALL
+SELECT 'Attendance', COUNT(*) FROM "Attendance";
+
+
+
+
+=========================================================================================
+									USER CREDINTIALS 								
+=========================================================================================
+
+1. Super-Admin :
+	email : super.admin@eventflow.edu
+	password : super.admin
+
+2. Admin :
+	i) alihaidar379227@gmail.com	   
+	ii) STU12362@university.edu
+    iii) STU12351@university.edu
+    iv) STU12379@university.edu
+    v) STU12356@university.edu
+    vi) STU12370@university.edu
+    vii) STU12345@university.edu
+    viii) STU12368@university.edu
+    ix) STU12357@university.edu
+    x) STU12374@university.edu
+	   
+
+3. Normal User : 
+	i) STU12363@university.edu 
+	ii) STU12380@university.edu 
+	iii) STU12354@university.edu 
+	iv) STU12371@university.edu 
+	v) STU12383@university.edu 
+	vi) STU12359@university.edu 
+	vii) STU12392@university.edu 
+	viii) STU12366@university.edu 
+	ix) STU12377@university.edu 
+	x) STU12388@university.edu
+	   
+	
+
+
+
+*****************************************************************************************
