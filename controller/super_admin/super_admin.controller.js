@@ -505,6 +505,68 @@ let getAllAdmins = async function(req, res) {
     }
 };
 
+let getDashboardAnalytics = async function(req, res) {
+    try {
+        const [regStatusGroups, paymentAgg, attendanceCount, confirmedRegs] = await Promise.all([
+            prismaClient.Registration.groupBy({
+                by: ['status'],
+                _count: { _all: true }
+            }),
+            prismaClient.Payment.aggregate({
+                where: { status: 'SUCCESS' },
+                _sum: { amount: true },
+                _count: { _all: true }
+            }),
+            prismaClient.Attendance.count(),
+            prismaClient.Registration.findMany({
+                where: { status: 'CONFIRMED' },
+                select: {
+                    event: {
+                        select: { clubId: true }
+                    }
+                }
+            })
+        ]);
+
+        const regCounts = { total: 0, confirmed: 0, pending: 0, cancelled: 0 };
+        for (const row of regStatusGroups) {
+            const c = row._count._all || 0;
+            regCounts.total += c;
+            if (row.status === 'CONFIRMED') regCounts.confirmed = c;
+            else if (row.status === 'PENDING') regCounts.pending = c;
+            else if (row.status === 'CANCELLED') regCounts.cancelled = c;
+        }
+
+        const registrationsByClub = {};
+        for (const r of confirmedRegs) {
+            const cid = r.event && r.event.clubId;
+            if (cid) {
+                registrationsByClub[cid] = (registrationsByClub[cid] || 0) + 1;
+            }
+        }
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                registrations: regCounts,
+                payments: {
+                    totalRevenue: Number(paymentAgg._sum.amount || 0),
+                    successCount: paymentAgg._count._all || 0
+                },
+                attendanceCount,
+                registrationsByClub
+            }
+        });
+    } catch (err) {
+        console.log("Find error to get dashboard analytics : ", err.message);
+        return res.status(400).json({
+            success: false,
+            message: "Find error to get dashboard analytics",
+            error: err.message
+        });
+    }
+};
+
 // ===== exports code ===== 
 
 module.exports = {
@@ -517,4 +579,5 @@ module.exports = {
     getAllStudents,
     getAllAdmins,
     deleteUser,
+    getDashboardAnalytics,
 }
