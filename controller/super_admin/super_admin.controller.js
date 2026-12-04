@@ -567,6 +567,96 @@ let getDashboardAnalytics = async function(req, res) {
     }
 };
 
+function escapeHtmlText(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+let sendEmailToAdmin = async function (req, res) {
+    try {
+        const { recipientEmail, subject, body, clubName, adminName } = req.body || {};
+
+        const cleanEmail = typeof recipientEmail === "string" ? recipientEmail.trim() : "";
+        const cleanSubject = typeof subject === "string" ? subject.trim() : "";
+        const cleanBody = typeof body === "string" ? body.trim() : "";
+
+        if (!cleanEmail || !cleanSubject || !cleanBody) {
+            return res.status(400).json({
+                success: false,
+                message: "Recipient email, subject, and message body are required."
+            });
+        }
+
+        const safeClub = escapeHtmlText(clubName || "University Club");
+        const safeRecipientName = escapeHtmlText(adminName || cleanEmail);
+        const safeSubject = escapeHtmlText(cleanSubject);
+        const safeBodyHtml = escapeHtmlText(cleanBody).replace(/\r?\n/g, "<br />");
+
+        const emailHtml = `
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /></head>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f6f9;padding:32px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" style="max-width:600px;background-color:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(15,23,42,0.08);">
+          <tr>
+            <td style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 60%,#ea580c 100%);padding:26px 28px;text-align:center;">
+              <h1 style="color:#ffffff;margin:0;font-size:22px;font-weight:800;">Event Flow</h1>
+              <p style="color:#fed7aa;margin:6px 0 0 0;font-size:11px;text-transform:uppercase;letter-spacing:1.8px;font-weight:700;">Super Admin Official Notice</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:30px 28px;color:#334155;font-size:14px;line-height:1.65;">
+              <p style="margin:0 0 10px 0;font-size:13px;color:#64748b;">
+                <strong>To:</strong> ${safeRecipientName} (${escapeHtmlText(cleanEmail)})<br />
+                <strong>Club:</strong> ${safeClub}
+              </p>
+              <h2 style="margin:0 0 16px 0;color:#0f172a;font-size:18px;font-weight:700;border-bottom:1px solid #e2e8f0;padding-bottom:10px;">
+                ${safeSubject}
+              </h2>
+              <div style="color:#1e293b;font-size:14px;line-height:1.7;">
+                ${safeBodyHtml}
+              </div>
+              <p style="margin:26px 0 0 0;font-size:12px;color:#64748b;border-top:1px solid #f1f5f9;padding-top:14px;">
+                Sent by <strong>Registrar / Super Admin Office</strong> • Event Flow Campus Portal
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+        const mailResult = await sendEmail(cleanEmail, cleanSubject, emailHtml);
+        if (!mailResult.success) {
+            return res.status(500).json({
+                success: false,
+                message: mailResult.error || mailResult.message || "Failed to send email."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: `Email sent successfully to ${cleanEmail}`,
+            data: mailResult
+        });
+    } catch (err) {
+        console.error("Error sending admin email:", err.message);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to send email to club admin.",
+            error: err.message
+        });
+    }
+};
+
 // ===== exports code ===== 
 
 module.exports = {
@@ -580,4 +670,5 @@ module.exports = {
     getAllAdmins,
     deleteUser,
     getDashboardAnalytics,
+    sendEmailToAdmin,
 }

@@ -71,31 +71,6 @@ SELECT 'Attendance', COUNT(*) FROM "Attendance";
 1. Super-Admin :
 	email : super.admin@eventflow.edu
 	password : super.admin
-
-2. Admin :
-	i) alihaidar379227@gmail.com	   
-	ii) STU12362@university.edu
-    iii) STU12351@university.edu
-    iv) STU12379@university.edu
-    v) STU12356@university.edu
-    vi) STU12370@university.edu
-    vii) STU12345@university.edu
-    viii) STU12368@university.edu
-    ix) STU12357@university.edu
-    x) STU12374@university.edu
-	   
-
-3. Normal User : 
-	i) STU12363@university.edu 
-	ii) STU12380@university.edu 
-	iii) STU12354@university.edu 
-	iv) STU12371@university.edu 
-	v) STU12383@university.edu 
-	vi) STU12359@university.edu 
-	vii) STU12392@university.edu 
-	viii) STU12366@university.edu 
-	ix) STU12377@university.edu 
-	x) STU12388@university.edu
 	   
 	
 

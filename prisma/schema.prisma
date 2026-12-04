@@ -49,9 +49,10 @@ model User {
   clubId       String?
   club         Club?    @relation("ClubAdmins", fields: [clubId], references: [id])
 
-  registrations Registration[]
-  attendances   Attendance[]
-  preference    StudentPreference?
+  registrations   Registration[]
+  attendances     Attendance[]
+  clubMemberships ClubMembership[]
+  preference      StudentPreference?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -83,8 +84,9 @@ model Club {
   profileImage String?
   admin String @default("")
 
-  admins      User[]  @relation("ClubAdmins")
+  admins      User[]           @relation("ClubAdmins")
   events      Event[]
+  memberships ClubMembership[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -182,6 +184,21 @@ model Attendance {
   @@index([eventId])
   @@index([userId])
   @@index([ticketId])
+}
+
+model ClubMembership {
+  id       String   @id @default(cuid())
+  userId   String
+  clubId   String
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  club     Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+
+  joinedAt DateTime @default(now())
+
+  @@unique([userId, clubId])
+  @@index([userId])
+  @@index([clubId])
 }
 
 

@@ -19,18 +19,24 @@ let smtp_details = {
     family: 4
 };
 
-async function sendEmail(receiver,subject,emailBody){
+async function sendEmail(receiver, subject, emailBody, attachments = []) {
     
     try {
 
         let transporter = nodemailer.createTransport(smtp_details)
 
-        const info = await transporter.sendMail({
+        const mailOptions = {
             from: `"Event Flow" <${process.env.SMTP_USER}>`, 
             to: receiver,
             subject: subject,
             html: emailBody, 
-        });
+        };
+
+        if (Array.isArray(attachments) && attachments.length > 0) {
+            mailOptions.attachments = attachments;
+        }
+
+        const info = await transporter.sendMail(mailOptions);
 
         return {
             success : true,

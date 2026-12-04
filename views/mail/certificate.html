@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Participation Certificate</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f4f6f9; padding: 36px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" style="max-width: 640px; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);">
+          <tr>
+            <td style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #ea580c 100%); padding: 32px 28px; text-align: center;">
+              <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.4px;">Event Flow</h1>
+              <p style="color: #fed7aa; margin: 8px 0 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">{{universityName}}</p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding: 34px 28px;">
+              <h2 style="color: #0f172a; font-size: 20px; margin: 0 0 14px 0; font-weight: 700;">Congratulations, {{studentName}}!</h2>
+              <p style="color: #475569; font-size: 14px; line-height: 1.65; margin: 0 0 18px 0;">
+                Your attendance for <strong>{{eventTitle}}</strong> organized by <strong>{{clubName}}</strong> has been verified. Attached to this email is your official digital <strong>Certificate of Participation (PNG Image)</strong>.
+              </p>
+
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f8fafc; border-left: 4px solid #4338ca; border-radius: 8px; padding: 14px 16px; margin-bottom: 22px;">
+                <tr>
+                  <td style="font-size: 13px; color: #334155; line-height: 1.6;">
+                    <strong>Event:</strong> {{eventTitle}}<br />
+                    <strong>Club:</strong> {{clubName}}<br />
+                    <strong>Venue:</strong> {{venue}}<br />
+                    <strong>Certificate / Ticket ID:</strong> {{ticketId}}
+                  </td>
+                </tr>
+              </table>
+
+              <div style="margin: 20px 0; text-align: center; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; background: #ffffff;">
+                <img src="cid:certificate-image" alt="Participation Certificate" style="max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 0 auto;" />
+              </div>
+
+              <p style="color: #64748b; font-size: 13px; line-height: 1.5; margin: 18px 0 0 0;">
+                You can also download the high-resolution PNG certificate directly from the attachments of this email.
+              </p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="background-color: #f8fafc; padding: 18px 28px; text-align: center; border-top: 1px solid #f1f5f9;">
+              <p style="color: #94a3b8; font-size: 12px; margin: 0;">&copy; 2026 Event Flow — {{universityName}}</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

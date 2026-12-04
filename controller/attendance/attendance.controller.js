@@ -5,6 +5,11 @@
 // ===== main code =====
 
 const prismaClient = require("../../utils/prisma.utils");
+const sendEmail = require("../../utils/email.utils");
+const processCertificateEmail = require("../../helpers/mail/certificate.mail");
+const { generateCertificatePngBuffer } = require("../../utils/certificate.utils");
+
+const UNIVERSITY_NAME = "Northern University Bangladesh";
 
 const prisma = prismaClient;
 if (prisma && !prisma.Attendance) {
@@ -13,6 +18,75 @@ if (prisma && !prisma.Attendance) {
     prisma.Event = prisma.event;
     prisma.User = prisma.user;
     prisma.Payment = prisma.payment;
+}
+
+/**
+ * Generates a PNG participation certificate and emails it to the attending student.
+ */
+async function sendParticipationCertificateEmail({ attendeeUser, eventData, ticketId, issuedAt }) {
+    if (!attendeeUser?.email) {
+        return { success: false, message: "Attendee email is unavailable." };
+    }
+
+    const userDelegate = prisma.user || prisma.User;
+    const clubName = eventData?.club?.name || "University Club";
+    const clubAdminEmail = eventData?.club?.admin?.trim();
+
+    let adminName = "Club Moderator";
+    if (clubAdminEmail) {
+        try {
+            const adminUser = await userDelegate.findFirst({
+                where: { email: clubAdminEmail.toLowerCase() },
+                select: { name: true },
+            });
+            adminName = adminUser?.name || clubAdminEmail.split("@")[0] || "Club Moderator";
+        } catch {
+            adminName = clubAdminEmail.split("@")[0] || "Club Moderator";
+        }
+    }
+
+    const eventTitle = eventData?.title || "University Event";
+    const venue = eventData?.venue || "Campus Venue";
+
+    const pngBuffer = await generateCertificatePngBuffer({
+        universityName: UNIVERSITY_NAME,
+        studentName: attendeeUser.name || "Registered Student",
+        studentId: attendeeUser.studentId || "N/A",
+        department: attendeeUser.department || "General",
+        eventTitle,
+        clubName,
+        adminName,
+        venue,
+        eventDate: eventData?.date || issuedAt,
+        issuedAt,
+        ticketId,
+    });
+
+    const emailBody = processCertificateEmail({
+        universityName: UNIVERSITY_NAME,
+        studentName: attendeeUser.name || "Student",
+        eventTitle,
+        clubName,
+        venue,
+        ticketId,
+    });
+
+    const safeFileTitle = eventTitle.replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 40) || "Event";
+    const filename = `Certificate_${safeFileTitle}_${ticketId}.png`;
+
+    return sendEmail(
+        attendeeUser.email,
+        `Your Participation Certificate - ${eventTitle}`,
+        emailBody,
+        [
+            {
+                filename,
+                content: pngBuffer,
+                contentType: "image/png",
+                cid: "certificate-image",
+            },
+        ]
+    );
 }
 
 const markAttendance = async (req, res) => {
@@ -129,6 +203,7 @@ const markAttendance = async (req, res) => {
                 success: true,
                 message: "Already marked attended",
                 alreadyMarked: true,
+                certificateSent: false,
                 data: {
                     ticketId: registration.ticketId,
                     registrationId: registration.id,
@@ -144,6 +219,8 @@ const markAttendance = async (req, res) => {
                     status: existingAttendance.status || "PRESENT",
                     markedAt: scannedDate instanceof Date ? scannedDate.toISOString() : new Date(scannedDate).toISOString(),
                     scannedAt: scannedDate,
+                    alreadyMarked: true,
+                    certificateSent: false,
                     attendee: attendeeUser,
                     event: eventData,
                     attendance: existingAttendance
@@ -165,10 +242,24 @@ const markAttendance = async (req, res) => {
 
         const newScannedDate = attendance.scannedAt || new Date();
 
+        let certificateResult = { success: false, message: "Skipped" };
+        try {
+            certificateResult = await sendParticipationCertificateEmail({
+                attendeeUser,
+                eventData,
+                ticketId: registration.ticketId,
+                issuedAt: newScannedDate,
+            });
+        } catch (certErr) {
+            console.error("Failed to generate/send certificate email:", certErr.message);
+            certificateResult = { success: false, error: certErr.message };
+        }
+
         return res.status(200).json({
             success: true,
             message: "Attendance marked successfully",
             alreadyMarked: false,
+            certificateSent: Boolean(certificateResult?.success),
             data: {
                 ticketId: registration.ticketId,
                 registrationId: registration.id,
@@ -184,6 +275,8 @@ const markAttendance = async (req, res) => {
                 status: "PRESENT",
                 markedAt: newScannedDate instanceof Date ? newScannedDate.toISOString() : new Date(newScannedDate).toISOString(),
                 scannedAt: newScannedDate,
+                alreadyMarked: false,
+                certificateSent: Boolean(certificateResult?.success),
                 attendee: attendeeUser,
                 event: eventData,
                 attendance
