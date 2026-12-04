@@ -21,7 +21,9 @@
 				
 4. Change the cloudinary account credentials.(cloudinary.utils.js -> .env)
 
-5. Run the server : npm start
+5. Run the server : 
+		i) Backend : npm start
+		ii)Frontend : npm run dev
 
 
 
@@ -30,6 +32,7 @@
 									DATABASE TABLE PRINT								
 =========================================================================================
 
+### Print all the tables :
 
 SELECT * FROM "User";
 SELECT * FROM "StudentPreference";
@@ -41,7 +44,7 @@ SELECT * FROM "Attendance";
 SELECT * FROM "ClubMembership";
 
 
-প্রতিটি Table-এর total data count : 
+### প্রতিটি Table-এর total data count : 
 
 SELECT 'User' AS table_name, COUNT(*) FROM "User"
 UNION ALL
@@ -58,6 +61,175 @@ UNION ALL
 SELECT 'Attendance', COUNT(*) FROM "Attendance"
 UNION ALL
 SELECT 'ClubMembership', COUNT(*) FROM "ClubMembership";
+
+
+### Run the python code 
+### Insert data into "imageUrl" filed in "Club" table :
+
+UPDATE clubs
+SET imageUrl = CASE name
+    WHEN 'AI & Data Science Society'
+        THEN 'https://images.unsplash.com/photo-1677442136019-21780ecad995'
+    WHEN 'Competitive Programming Guild'
+        THEN 'https://images.unsplash.com/photo-1515879218367-8466d910aaa4'
+    WHEN 'Web & App Developers Hub'
+        THEN 'https://images.unsplash.com/photo-1498050108023-c5249f4df085'
+    WHEN 'Cybersecurity & Ethical Hacking Club'
+        THEN 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b'
+    WHEN 'Robotics & Embedded Systems Lab'
+        THEN 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e'
+    WHEN 'NUB Business & Entrepreneurship Forum'
+        THEN 'https://images.unsplash.com/photo-1521737711867-e3b97375f902'
+    WHEN 'Finance & FinTech Circle'
+        THEN 'https://images.unsplash.com/photo-1460925895917-afdab827c52f'
+    WHEN 'Debate & Public Speaking Society'
+        THEN 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2'
+    WHEN 'Moot Court & Legal Research Club'
+        THEN 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f'
+    WHEN 'Pharmacy & Healthcare Innovation Club'
+        THEN 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d'
+    WHEN 'Social Welfare & Volunteering Corps'
+        THEN 'https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8'
+    WHEN 'Photography & Visual Arts Collective'
+        THEN 'https://images.unsplash.com/photo-1452587925148-ce544e77e70d'
+    WHEN 'Cultural & Performing Arts Club'
+        THEN 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a'
+    WHEN 'Literature & Creative Writing Guild'
+        THEN 'https://images.unsplash.com/photo-1507842217343-583bb7270b66'
+    WHEN 'Sports, Chess & Esports Association'
+        THEN 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211'
+    ELSE imageUrl
+END
+WHERE name IN (
+    'AI & Data Science Society',
+    'Competitive Programming Guild',
+    'Web & App Developers Hub',
+    'Cybersecurity & Ethical Hacking Club',
+    'Robotics & Embedded Systems Lab',
+    'NUB Business & Entrepreneurship Forum',
+    'Finance & FinTech Circle',
+    'Debate & Public Speaking Society',
+    'Moot Court & Legal Research Club',
+    'Pharmacy & Healthcare Innovation Club',
+    'Social Welfare & Volunteering Corps',
+    'Photography & Visual Arts Collective',
+    'Cultural & Performing Arts Club',
+    'Literature & Creative Writing Guild',
+    'Sports, Chess & Esports Association'
+);
+
+### Query to insert 60 event 
+
+WITH numbered_clubs AS (
+  SELECT
+    "id",
+    ROW_NUMBER() OVER (ORDER BY "createdAt" ASC, "id" ASC) AS rn,
+    COUNT(*) OVER () AS total_clubs
+  FROM "Club"
+),
+event_seed (
+  idx, title, description, category, tags, day_offset, event_time, venue, fee, banner_url, capacity, status_text
+) AS (
+  VALUES
+    (1, 'NUB AI & Deep Learning Summit 2026', 'Full-day summit on neural networks, LLMs, and real-world applied AI systems.', 'Tech & Engineering', ARRAY['AI / Machine Learning', 'Seminar & Conference', 'Certificates Provided'], 14, '10:00 AM - 04:00 PM', 'Main Auditorium', 250.00, 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1000&q=80', 180, 'PUBLISHED'),
+    (2, 'Full-Stack React & Node Bootcamp', 'Hands-on workshop building modern REST APIs and responsive React web apps.', 'Workshops & Training', ARRAY['Web Development', 'Programming', 'Workshop & Training'], 18, '02:00 PM - 05:30 PM', 'CSE Lab 401', 150.00, 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1000&q=80', 80, 'PUBLISHED'),
+    (3, 'Algorithmic Problem Solving Marathon', '6-hour competitive coding contest focused on DP, graphs, and greedy algorithms.', 'Tech & Engineering', ARRAY['Programming', 'Prize Pool & Awards', 'Certificates Provided'], 21, '09:30 AM - 03:30 PM', 'CSE Lab 402 & 403', 200.00, 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=80', 120, 'PUBLISHED'),
+    (4, 'Agile Product & UI/UX Sprint', 'Interactive studio session covering Figma wireframing, user flows, and prototypes.', 'Workshops & Training', ARRAY['Web Development', 'Workshop & Training', 'Free Entry'], 24, '11:00 AM - 02:30 PM', 'Innovation Hub 302', 0.00, 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1000&q=80', 70, 'PUBLISHED'),
+    (5, 'Autonomous Robotics & Drone Expo', 'Live hardware demonstrations of line-following bots, rovers, and quadcopters.', 'Tech & Engineering', ARRAY['Robotics & IoT', 'Prize Pool & Awards'], 28, '10:00 AM - 05:00 PM', 'Central Courtyard', 300.00, 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=1000&q=80', 220, 'PUBLISHED'),
+    (6, 'IoT Smart Campus Sensors Lab', 'Build ESP32 environmental monitors connected to real-time cloud dashboards.', 'Workshops & Training', ARRAY['Robotics & IoT', 'Workshop & Training', 'Certificates Provided'], 31, '01:30 PM - 04:30 PM', 'EEE Robotics Lab 204', 120.00, 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1000&q=80', 60, 'PUBLISHED'),
+    (7, 'National Hardware & Mechatronics Fair', 'Showcase engineering prototypes solving industrial automation challenges.', 'Tech & Engineering', ARRAY['Robotics & IoT', 'Hackathon'], 35, '09:00 AM - 05:00 PM', 'Exhibition Hall B', 350.00, 'https://images.unsplash.com/photo-1561557944-6e7860d1a7eb?auto=format&fit=crop&w=1000&q=80', 150, 'DRAFT'),
+    (8, 'Undergraduate Research Colloquium 2026', 'Present thesis posters and peer-reviewed papers across Science and Engineering.', 'Academic & Research', ARRAY['Seminar & Conference', 'Certificates Provided', 'Free Entry'], 38, '10:30 AM - 03:00 PM', 'Seminar Hall 501', 0.00, 'https://images.unsplash.com/photo-1535378917042-10a22c95931a?auto=format&fit=crop&w=1000&q=80', 140, 'PUBLISHED'),
+    (9, 'Campus Founders & Startup Pitch Day', 'Student teams pitch early-stage startup ideas before angel investors and mentors.', 'Business & Entrepreneurship', ARRAY['Startup Pitch', 'Prize Pool & Awards'], 40, '02:00 PM - 06:00 PM', 'Auditorium Annex', 200.00, 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1000&q=80', 160, 'PUBLISHED'),
+    (10, 'National Business Case Masters', 'Analyze live corporate strategy cases in cross-departmental student teams.', 'Business & Entrepreneurship', ARRAY['Business Case Competition', 'Prize Pool & Awards'], 44, '09:30 AM - 04:30 PM', 'BBA Conference Room 1', 400.00, 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=1000&q=80', 100, 'PUBLISHED'),
+    (11, 'Annual Graduate Career & Job Fair', 'Meet HR recruiters from 25+ leading tech, banking, and pharma companies.', 'Career & Job Fair', ARRAY['Career Grooming & Job Fair', 'Free Entry', 'Leadership & Networking'], 47, '09:00 AM - 05:00 PM', 'University Plaza', 0.00, 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1000&q=80', 500, 'PUBLISHED'),
+    (12, 'CV Writing & Mock Interview Clinic', 'One-on-one portfolio reviews and HR interview prep for graduating seniors.', 'Workshops & Training', ARRAY['Career Grooming & Job Fair', 'Workshop & Training', 'Free Entry'], 50, '02:00 PM - 05:00 PM', 'Career Center 105', 0.00, 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=80', 90, 'PUBLISHED'),
+    (13, 'Inter-University Parliamentary Debate Open', 'British Parliamentary format debate championship across 32 university teams.', 'Debate & Public Speaking', ARRAY['Debate Championship', 'Prize Pool & Awards'], 53, '09:00 AM - 06:00 PM', 'Main Auditorium', 500.00, 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1000&q=80', 200, 'PUBLISHED'),
+    (14, 'Public Speaking & Stage Anchoring Lab', 'Master vocal projection, confidence, and persuasive storytelling on stage.', 'Debate & Public Speaking', ARRAY['Workshop & Training', 'Leadership & Networking'], 56, '03:00 PM - 05:30 PM', 'Room 208', 100.00, 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1000&q=80', 85, 'PUBLISHED'),
+    (15, 'Event Leadership & Club Governance Forum', 'Training workshop for student club moderators on budgeting and logistics.', 'Workshops & Training', ARRAY['Leadership & Networking', 'Workshop & Training', 'Free Entry'], 59, '11:00 AM - 01:30 PM', 'Senate Hall', 0.00, 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80', 110, 'PUBLISHED'),
+    (16, 'NUB Model United Nations (MUN) 2026', 'Three-day diplomatic simulation debating global policy resolutions.', 'Debate & Public Speaking', ARRAY['Model United Nations (MUN)', 'Certificates Provided'], 62, '09:00 AM - 05:00 PM', 'Convention Center', 600.00, 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1000&q=80', 250, 'PUBLISHED'),
+    (17, 'Campus Through the Lens Exhibition', 'Annual student photography showcase and award ceremony celebrating campus life.', 'Cultural & Performing Arts', ARRAY['Photography Exhibition', 'Free Entry', 'Prize Pool & Awards'], 65, '10:00 AM - 05:00 PM', 'Art Gallery Lobby', 0.00, 'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?auto=format&fit=crop&w=1000&q=80', 300, 'PUBLISHED'),
+    (18, 'DSLR & Mobile Cinematography Workshop', 'Learn framing, natural lighting, and color grading from campus filmmakers.', 'Workshops & Training', ARRAY['Photography Exhibition', 'Workshop & Training'], 68, '02:30 PM - 05:30 PM', 'Media Studio 102', 150.00, 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1000&q=80', 50, 'PUBLISHED'),
+    (19, 'Short Film & Documentary Festival', 'Screening of top student short films followed by director Q&A panels.', 'Cultural & Performing Arts', ARRAY['Cultural Fest & Concert', 'Certificates Provided'], 71, '04:00 PM - 07:30 PM', 'Main Auditorium', 100.00, 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1000&q=80', 280, 'PUBLISHED'),
+    (20, 'Fresher Orientation & Welcome Cultural Night', 'Music, dance, and welcoming activities for newly admitted university cohorts.', 'Cultural & Performing Arts', ARRAY['Cultural Fest & Concert', 'Free Entry'], 74, '04:30 PM - 08:30 PM', 'Open Air Stage', 0.00, 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1000&q=80', 600, 'PUBLISHED'),
+    (21, 'Winter Unplugged Acoustic Concert', 'Evening live music performances by university bands and solo vocalists.', 'Cultural & Performing Arts', ARRAY['Cultural Fest & Concert'], 77, '05:30 PM - 09:00 PM', 'Campus Amphitheater', 200.00, 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1000&q=80', 450, 'PUBLISHED'),
+    (22, 'Spring Folk & Heritage Fest 2026', 'Traditional Bangladeshi folk music, crafts stalls, and cultural dance.', 'Cultural & Performing Arts', ARRAY['Cultural Fest & Concert', 'Free Entry'], 80, '03:00 PM - 08:00 PM', 'Central Field', 0.00, 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=1000&q=80', 550, 'PUBLISHED'),
+    (23, 'Classical Theatre & Drama Showcase', 'Original stage play productions directed and acted by student artists.', 'Cultural & Performing Arts', ARRAY['Drama & Theater Acting', 'Certificates Provided'], 83, '05:00 PM - 07:30 PM', 'Main Auditorium', 120.00, 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=1000&q=80', 220, 'DRAFT'),
+    (24, 'Inter-Club Collaboration & Synergy Mixer', 'Cross-club brainstorming session to co-host mega inter-university fests.', 'Cultural & Performing Arts', ARRAY['Leadership & Networking', 'Free Entry'], 86, '02:00 PM - 04:30 PM', 'Student Lounge', 0.00, 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80', 120, 'PUBLISHED'),
+    (25, 'National Constitutional Moot Court 2026', 'Appellate advocacy competition judged by senior advocates and faculty.', 'Law & Moot Court', ARRAY['Moot Court & Mock Trial', 'Prize Pool & Awards', 'Certificates Provided'], 89, '09:30 AM - 05:00 PM', 'Moot Court Hall', 450.00, 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1000&q=80', 120, 'PUBLISHED'),
+    (26, 'Corporate & Cyber Law Symposium', 'Legal scholars discuss IP protection, fintech compliance, and digital privacy.', 'Law & Moot Court', ARRAY['Human Rights Seminar', 'Seminar & Conference'], 92, '11:00 AM - 02:30 PM', 'Law Seminar Hall', 100.00, 'https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=1000&q=80', 140, 'PUBLISHED'),
+    (27, 'Academic Writing & Citation Workshop', 'Master APA/IEEE citations, literature synthesis, and plagiarism-free research.', 'Workshops & Training', ARRAY['Workshop & Training', 'Free Entry', 'Certificates Provided'], 95, '02:00 PM - 04:30 PM', 'Central Library Wing', 0.00, 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1000&q=80', 95, 'PUBLISHED'),
+    (28, 'Human Rights & Legal Aid Awareness Day', 'Panel discussion and free legal clinic awareness camp for students.', 'Law & Moot Court', ARRAY['Human Rights Seminar', 'Free Entry'], 98, '10:30 AM - 01:30 PM', 'Lecture Theatre 2', 0.00, 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1000&q=80', 130, 'PUBLISHED'),
+    (29, 'Clinical Pharmacy & Drug Discovery Talk', 'Research seminar on modern pharmacology, dosage design, and clinical trials.', 'Health & Pharmacy', ARRAY['Health Camp & Pharma Olympiad', 'Seminar & Conference'], 101, '10:00 AM - 01:00 PM', 'Pharmacy Lab Auditorium', 80.00, 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1000&q=80', 110, 'PUBLISHED'),
+    (30, 'Campus Free Health Checkup & Medical Camp', 'Free BMI, blood pressure, glucose screening, and physician consultation.', 'Health & Pharmacy', ARRAY['Health Camp & Pharma Olympiad', 'Blood Donation & Charity', 'Free Entry'], 104, '09:30 AM - 04:00 PM', 'Campus Medical Tent', 0.00, 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1000&q=80', 400, 'PUBLISHED'),
+    (31, 'Voluntary Blood Donation Drive 2026', 'Donate blood safely with certified medical teams and save lives.', 'Social Welfare & Community', ARRAY['Blood Donation & Charity', 'Free Entry', 'Certificates Provided'], 107, '09:00 AM - 04:00 PM', 'Ground Floor Atrium', 0.00, 'https://images.unsplash.com/photo-1615461066841-6116e61058f4?w=800', 350, 'PUBLISHED'),
+    (32, 'Ethical Hacking & Capture The Flag (CTF)', 'Jeopardy-style cybersecurity competition testing web, crypto, and forensics.', 'Tech & Engineering', ARRAY['Cybersecurity', 'Hackathon', 'Prize Pool & Awards'], 110, '10:00 AM - 06:00 PM', 'Network Security Lab', 250.00, 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800', 100, 'PUBLISHED'),
+    (33, 'NUB Inter-Department Cricket Cup', 'T10 knockout cricket tournament across all academic departments.', 'Sports & Athletics', ARRAY['Sports Tournament (Cricket/Football/Badminton)', 'Prize Pool & Awards'], 113, '08:30 AM - 05:00 PM', 'NUB Sports Ground', 300.00, 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800', 240, 'PUBLISHED'),
+    (34, 'Creative Writing & Literary Magazine Launch', 'Poetry slam, book review circle, and unveiling of annual campus journal.', 'Academic & Research', ARRAY['Cultural Fest & Concert', 'Free Entry'], 116, '03:00 PM - 05:30 PM', 'English Seminar Hall', 0.00, 'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800', 90, 'PUBLISHED'),
+    (35, 'Cloud Native DevOps & Docker Workshop', 'Containerize microservices, configure CI/CD pipelines, and deploy apps.', 'Workshops & Training', ARRAY['Web Development', 'Workshop & Training', 'Certificates Provided'], 119, '02:00 PM - 05:30 PM', 'CSE Lab 404', 180.00, 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800', 75, 'PUBLISHED'),
+    (36, 'Sustainable Fashion & Textile Expo', 'Student apparel collections featuring eco-friendly fabrics and digital patterns.', 'Cultural & Performing Arts', ARRAY['Cultural Fest & Concert', 'Certificates Provided'], 122, '11:00 AM - 05:00 PM', 'Textile Design Studio', 150.00, 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800', 180, 'PUBLISHED'),
+    (37, 'FinTech Analytics & Stock Market Simulation', 'Real-time equity portfolio challenge and macroeconomic policy debate.', 'Business & Entrepreneurship', ARRAY['Business Case Competition', 'Prize Pool & Awards'], 125, '10:00 AM - 04:00 PM', 'Finance Lab 301', 200.00, 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800', 110, 'PUBLISHED'),
+    (38, 'NUB Esports Valorant & FIFA Championship', '5v5 Valorant and 1v1 EA FC bracket tournament with live shoutcasting.', 'Gaming & Esports', ARRAY['Gaming & Esports', 'Prize Pool & Awards'], 128, '10:00 AM - 07:00 PM', 'Gaming Arena Hall C', 350.00, 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800', 160, 'PUBLISHED'),
+    (39, 'Flutter Cross-Platform Mobile App Lab', 'Build iOS & Android apps from a single Dart codebase with Firebase backend.', 'Workshops & Training', ARRAY['Mobile App Dev', 'Programming', 'Workshop & Training'], 131, '02:00 PM - 05:00 PM', 'CSE Lab 305', 150.00, 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1000&q=80', 80, 'PUBLISHED'),
+    (40, 'OWASP Top 10 Web Security Clinic', 'Learn to find and patch XSS, SQLi, CSRF, and broken auth vulnerabilities.', 'Tech & Engineering', ARRAY['Cybersecurity', 'Workshop & Training', 'Certificates Provided'], 134, '11:00 AM - 02:30 PM', 'Cyber Lab 201', 100.00, 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800', 70, 'PUBLISHED'),
+    (41, 'Green Campus & Tree Plantation Drive', 'Student-led campus greenery drive and climate sustainability pledge.', 'Social Welfare & Community', ARRAY['Environmental Awareness', 'Free Entry'], 137, '09:00 AM - 01:00 PM', 'Campus West Lawn', 0.00, 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80', 250, 'PUBLISHED'),
+    (42, 'Annual Indoor Chess & Carrom Open', 'Swiss-system rapid chess tournament and singles/doubles carrom brackets.', 'Sports & Athletics', ARRAY['Indoor Games & Chess', 'Prize Pool & Awards'], 140, '10:00 AM - 04:00 PM', 'Indoor Common Room', 100.00, 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800', 120, 'PUBLISHED'),
+    (43, 'Pharma Olympiad & Quiz Bowl 2026', 'Competitive quiz covering medicinal chemistry, pharmaceutics, and patient care.', 'Health & Pharmacy', ARRAY['Health Camp & Pharma Olympiad', 'Prize Pool & Awards'], 143, '10:30 AM - 03:00 PM', 'Pharmacy Auditorium', 150.00, 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800', 130, 'PUBLISHED'),
+    (44, 'Digital Marketing & Brand Storytelling', 'Master SEO, social growth funnels, and performance analytics campaigns.', 'Business & Entrepreneurship', ARRAY['Workshop & Training', 'Leadership & Networking'], 146, '02:00 PM - 05:00 PM', 'BBA Room 404', 120.00, 'https://images.unsplash.com/photo-1556761175-b413da4baf72?w=800', 95, 'PUBLISHED'),
+    (45, 'Python Data Analysis & PowerBI Lab', 'Clean datasets with Pandas and design interactive executive dashboards.', 'Workshops & Training', ARRAY['AI / Machine Learning', 'Workshop & Training', 'Certificates Provided'], 149, '01:30 PM - 04:30 PM', 'Data Lab 308', 180.00, 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1000&q=80', 85, 'PUBLISHED'),
+    (46, 'Inter-University Futsal Knockouts', 'High-intensity 5-a-side evening futsal tournament under floodlights.', 'Sports & Athletics', ARRAY['Sports Tournament (Cricket/Football/Badminton)', 'Prize Pool & Awards'], 152, '04:00 PM - 09:00 PM', 'Turf Arena', 400.00, 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800', 180, 'DRAFT'),
+    (47, 'Women in Tech & Leadership Panel', 'Inspiring talks by female software architects, researchers, and founders.', 'Career & Job Fair', ARRAY['Leadership & Networking', 'Seminar & Conference', 'Free Entry'], 155, '11:00 AM - 02:00 PM', 'Main Auditorium', 0.00, 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1000&q=80', 220, 'PUBLISHED'),
+    (48, 'Street & Documentary Photography Walk', 'Guided morning photowalk in Old Dhaka focused on candid storytelling.', 'Cultural & Performing Arts', ARRAY['Photography Exhibition', 'Free Entry'], 158, '07:00 AM - 11:30 AM', 'Main Gate Meetup', 0.00, 'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?auto=format&fit=crop&w=1000&q=80', 45, 'PUBLISHED'),
+    (49, 'Arduino & PCB Soldering Bootcamp', 'Learn schematic capture, breadboarding, and precision soldering hands-on.', 'Workshops & Training', ARRAY['Robotics & IoT', 'Workshop & Training'], 161, '02:00 PM - 05:30 PM', 'EEE Circuit Lab 102', 150.00, 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1000&q=80', 60, 'PUBLISHED'),
+    (50, 'Supply Chain & Operations Case Challenge', 'Optimize logistics networks and inventory constraints in a live simulation.', 'Business & Entrepreneurship', ARRAY['Business Case Competition', 'Certificates Provided'], 164, '10:00 AM - 04:00 PM', 'BBA Hall 2', 200.00, 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=1000&q=80', 100, 'PUBLISHED'),
+    (51, 'Bangla Poetry & Recitation Evening', 'Celebration of classic and contemporary Bengali poetry on campus.', 'Cultural & Performing Arts', ARRAY['Cultural Fest & Concert', 'Free Entry'], 167, '04:00 PM - 06:30 PM', 'Seminar Hall A', 0.00, 'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800', 150, 'PUBLISHED'),
+    (52, 'Criminal Justice & Mock Trial Forum', 'Students argue witness examination and closing statements in simulated trials.', 'Law & Moot Court', ARRAY['Moot Court & Mock Trial', 'Certificates Provided'], 170, '10:00 AM - 03:30 PM', 'Moot Court Hall', 250.00, 'https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=1000&q=80', 90, 'PUBLISHED'),
+    (53, 'Winter Blanket Distribution Charity Campaign', 'Collect and distribute warm winter clothes for underprivileged families.', 'Social Welfare & Community', ARRAY['Blood Donation & Charity', 'Free Entry'], -18, '10:00 AM - 04:00 PM', 'Student Center Courtyard', 0.00, 'https://images.unsplash.com/photo-1615461066841-6116e61058f4?w=800', 300, 'COMPLETED'),
+    (54, 'Git, Open Source & Linux InstallFest', 'Configure Ubuntu/Fedora dual-boot and ship your first open-source pull request.', 'Workshops & Training', ARRAY['Programming', 'Workshop & Training', 'Free Entry'], -14, '02:00 PM - 05:00 PM', 'CSE Lab 301', 0.00, 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=80', 90, 'COMPLETED'),
+    (55, 'Annual Badminton Doubles Championship', 'Men and women badminton doubles knockouts at the campus indoor court.', 'Sports & Athletics', ARRAY['Sports Tournament (Cricket/Football/Badminton)', 'Prize Pool & Awards'], -10, '09:00 AM - 05:00 PM', 'Indoor Sports Complex', 200.00, 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800', 128, 'COMPLETED'),
+    (56, 'Alumni Tech & Engineering Fireside Chat', 'University alumni at global tech firms share career roadmaps and advice.', 'Career & Job Fair', ARRAY['Career Grooming & Job Fair', 'Leadership & Networking', 'Free Entry'], -7, '03:00 PM - 05:00 PM', 'Main Auditorium', 0.00, 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1000&q=80', 260, 'COMPLETED'),
+    (57, '24-Hour Smart Bangladesh Hackathon', 'Overnight innovation sprint building civic-tech and smart campus solutions.', 'Tech & Engineering', ARRAY['Hackathon', 'AI / Machine Learning', 'Prize Pool & Awards'], 175, '09:00 AM (24 Hours)', 'Innovation Center', 350.00, 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1000&q=80', 160, 'PUBLISHED'),
+    (58, 'Garments Merchandising & CAD Seminar', 'Industry experts demonstrate apparel costing, sourcing, and digital CAD.', 'Academic & Research', ARRAY['Seminar & Conference', 'Career Grooming & Job Fair'], 178, '11:00 AM - 02:00 PM', 'Textile Seminar Room', 100.00, 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800', 110, 'DRAFT'),
+    (59, 'Mental Health & Stress Management Talk', 'Counseling seminar on exam wellness, mindfulness, and peer support.', 'Health & Pharmacy', ARRAY['Health Camp & Pharma Olympiad', 'Free Entry'], 182, '02:30 PM - 04:30 PM', 'Seminar Hall 2', 0.00, 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1000&q=80', 200, 'PUBLISHED'),
+    (60, 'Campus League of Legends & Mobile Cup', 'Knockout esports tournament for mobile MOBA and tactical shooter squads.', 'Gaming & Esports', ARRAY['Gaming & Esports', 'Prize Pool & Awards'], 185, '11:00 AM - 06:00 PM', 'Esports Arena', 250.00, 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800', 140, 'PUBLISHED')
+)
+INSERT INTO "Event" (
+  "id",
+  "title",
+  "description",
+  "category",
+  "tags",
+  "date",
+  "time",
+  "venue",
+  "registrationFee",
+  "bannerImage",
+  "registrationDeadline",
+  "capacity",
+  "status",
+  "clubId",
+  "createdAt",
+  "updatedAt"
+)
+SELECT
+  'evt_' || md5(random()::text || es.idx::text || clock_timestamp()::text),
+  es.title,
+  es.description,
+  es.category,
+  es.tags::text[],
+  NOW() + (es.day_offset || ' days')::interval,
+  es.event_time,
+  es.venue,
+  es.fee,
+  es.banner_url,
+  NOW() + ((es.day_offset - 2) || ' days')::interval,
+  es.capacity,
+  es.status_text::"EventStatus",
+  nc."id",
+  NOW(),
+  NOW()
+FROM event_seed es
+JOIN numbered_clubs nc
+  ON nc.rn = ((es.idx - 1) % nc.total_clubs) + 1;
 
 
 
