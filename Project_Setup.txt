@@ -18,15 +18,10 @@
 		i) npx prisma migrate dev --name <name>
 		ii) npx prisma generate
 		iii) npx prisma studio
-		
-4.Some basic Query :
-		i)SELECT * FROM "Club" ;
-		ii)SELECT * FROM "Event" ;
-		
-5. Change the cloudinary account credentials.(cloudinary.utils.js -> .env)
+				
+4. Change the cloudinary account credentials.(cloudinary.utils.js -> .env)
 
-6. Run the server : npm start
-
+5. Run the server : npm start
 
 
 
@@ -43,11 +38,12 @@ SELECT * FROM "Event";
 SELECT * FROM "Registration";
 SELECT * FROM "Payment";
 SELECT * FROM "Attendance";
+SELECT * FROM "ClubMembership";
 
 
 প্রতিটি Table-এর total data count : 
 
-SELECT 'User' AS table_name, COUNT(*) AS total FROM "User"
+SELECT 'User' AS table_name, COUNT(*) FROM "User"
 UNION ALL
 SELECT 'StudentPreference', COUNT(*) FROM "StudentPreference"
 UNION ALL
@@ -59,7 +55,9 @@ SELECT 'Registration', COUNT(*) FROM "Registration"
 UNION ALL
 SELECT 'Payment', COUNT(*) FROM "Payment"
 UNION ALL
-SELECT 'Attendance', COUNT(*) FROM "Attendance";
+SELECT 'Attendance', COUNT(*) FROM "Attendance"
+UNION ALL
+SELECT 'ClubMembership', COUNT(*) FROM "ClubMembership";
 
 
 
@@ -72,7 +70,7 @@ SELECT 'Attendance', COUNT(*) FROM "Attendance";
 	email : super.admin@eventflow.edu
 	password : super.admin
 	   
-	
+2. Dummy Email : student001@nub.edu (after run the python code)
 
 
 
