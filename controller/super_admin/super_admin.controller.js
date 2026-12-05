@@ -25,9 +25,11 @@ let createClub = async function(req,res){
             });
         };
 
-        let profileImageURL  = null;
+        let profileImageURL = null;
         if (req.file && req.file.path) {
-            profileImageURL = req.file.path; 
+            profileImageURL = req.file.path;
+        } else if (typeof req.body?.profileImage === "string" && req.body.profileImage.trim()) {
+            profileImageURL = req.body.profileImage.trim();
         }
 
         if (admin && admin.trim()) {
